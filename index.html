@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أوامر Telebot الأساسية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #8a2be2;
+            --primary-dark: #6a1cb0;
+            --primary-light: #9d4edd;
+            --dark: #0f0f0f;
+            --darker: #050505;
+            --light: #f0f0f0;
+            --light-gray: #a0a0a0;
+            --card-bg: #1a1a1a;
+            --card-hover: #222222;
+            --modal-bg: #1e1e1e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--darker), var(--dark));
+            color: var(--light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+            direction: rtl;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            background: rgba(15, 15, 15, 0.7);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(138, 43, 226, 0.2);
+        }
+
+        .header-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 20%, rgba(138, 43, 226, 0.15), transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(106, 28, 176, 0.1), transparent 50%);
+            z-index: -1;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes titleGlow {
+            0% {
+                text-shadow: 0 0 10px rgba(138, 43, 226, 0.5);
+            }
+            100% {
+                text-shadow: 0 0 20px rgba(138, 43, 226, 0.8), 0 0 30px rgba(138, 43, 226, 0.6);
+            }
+        }
+
+        .subtitle {
+            color: var(--light-gray);
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 500px;
+            margin: 25px auto;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            border-radius: 50px;
+            border: 2px solid rgba(138, 43, 226, 0.3);
+            background: rgba(15, 15, 15, 0.7);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.5);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--light-gray);
+            font-size: 1.2rem;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            border: 1px solid rgba(138, 43, 226, 0.1);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: cardAppear 0.6s ease forwards;
+        }
+
+        @keyframes cardAppear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            border-color: rgba(138, 43, 226, 0.3);
+            background: var(--card-hover);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-number {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(138, 43, 226, 0.3);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            color: var(--light);
+            flex: 1;
+            margin-right: 15px;
+            font-weight: 600;
+        }
+
+        .card-body {
+            flex: 1;
+        }
+
+        .card-code {
+            background: rgba(10, 10, 10, 0.7);
+            color: #6abf69;
+            font-family: 'Courier New', monospace;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 0.9rem;
+            border-right: 3px solid var(--primary);
+            direction: ltr;
+            text-align: left;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+
+        .card-desc {
+            color: var(--light-gray);
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .card-footer {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-tag {
+            background: rgba(138, 43, 226, 0.2);
+            color: var(--primary-light);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid rgba(138, 43, 226, 0.3);
+        }
+
+        .card-important {
+            background: rgba(220, 53, 69, 0.2);
+            color: #ff6b6b;
+            border-color: rgba(220, 53, 69, 0.3);
+        }
+
+        .card-more {
+            color: var(--primary-light);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover .card-more {
+            transform: translateX(-5px);
+        }
+
+        /* المودال */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: var(--modal-bg);
+            max-width: 900px;
+            margin: 30px auto;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            overflow: hidden;
+            animation: modalFade 0.3s ease;
+            border: 1px solid rgba(138, 43, 226, 0.3);
+        }
+
+        @keyframes modalFade {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: cover;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .modal-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .detail-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(30, 30, 30, 0.5);
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .detail-section h3 {
+            color: var(--primary-light);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+        }
+
+        .detail-section h3 i {
+            color: var(--primary);
+        }
+
+        .detail-desc {
+            line-height: 1.8;
+            color: var(--light);
+            margin-bottom: 15px;
+        }
+
+        .detail-code {
+            background: rgba(10, 10, 10, 0.8);
+            color: #6abf69;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            direction: ltr;
+            text-align: left;
+            overflow-x: auto;
+            line-height: 1.6;
+            border: 1px solid rgba(138, 43, 226, 0.2);
+            font-size: 0.95rem;
+        }
+
+        .code-result {
+            background: rgba(20, 20, 20, 0.9);
+            color: var(--light);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 1px solid rgba(138, 43, 226, 0.3);
+            position: relative;
+        }
+
+        .code-result::before {
+            content: 'النتيجة المتوقعة';
+            position: absolute;
+            top: -10px;
+            right: 15px;
+            background: var(--primary);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .usage-example {
+            background: rgba(138, 43, 226, 0.1);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid var(--primary-light);
+        }
+
+        .usage-example h4 {
+            color: var(--primary-light);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .parameters {
+            margin: 20px 0;
+        }
+
+        .param-item {
+            display: flex;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .param-name {
+            color: var(--primary-light);
+            font-weight: bold;
+            min-width: 150px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .param-desc {
+            color: var(--light);
+            flex: 1;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 25px;
+            color: var(--light-gray);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+        }
+
+        /* تصميم متجاوب */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .cards-container {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 20px;
+            }
+            
+            .modal-content {
+                margin: 10px auto;
+            }
+            
+            .modal-body {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .param-item {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .param-name {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-bg"></div>
+            <h1><i class="fas fa-robot"></i> أوامر Telebot </h1>            
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="ابحث في الأوامر...">
+                <i class="fas fa-search"></i>
+            </div>
+        </header>
+
+        <div class="cards-container" id="cardsContainer">
+            <!-- سيتم ملء الكروت بواسطة JavaScript -->
+        </div>
+
+        <footer>
+        </footer>
+    </div>
+
+    <!-- مودال التفاصيل -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalCommandTitle"></h2>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- سيتم ملء المحتوى بواسطة JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // بيانات الأوامر الكاملة (60 أمر)
+        const commandsData = [
+            {
+                id: 1,
+                command: "@bot.message_handler(commands=['start'])",
+                description: "معالج الأمر الأساسي لبدء التفاعل مع البوت",
+                example: "@bot.message_handler(commands=['start'])",
+                notes: "أساسي جداً",
+                important: true,
+                details: {
+                    description: "يستخدم هذا الأمر لاستقبال أوامر محددة من المستخدم. عند كتابة /start في المحادثة مع البوت، يتم تنفيذ الدالة المرتبطة بهذا المعالج.",
+                    usage: "يُستخدم لبدء التفاعل مع البوت، عرض رسالة ترحيبية، أو تقديم خيارات البوت الأساسية.",
+                    exampleCode: `@bot.message_handler(commands=['start'])\ndef send_welcome(message):\n    bot.reply_to(message, "مرحباً! أنا بوت مساعد. كيف يمكنني مساعدتك؟")`,
+                    result: "عند إرسال /start سيرد البوت: مرحباً! أنا بوت مساعد. كيف يمكنني مساعدتك؟",
+                    parameters: [
+                        { name: "commands", description: "قائمة الأوامر التي يستجيب لها المعالج مثل ['start', 'help']" }
+                    ]
+                }
+            },
+            {
+                id: 2,
+                command: "message.text",
+                description: "جلب النص الذي أرسله المستخدم",
+                example: "if message.text == 'مرحبا':",
+                notes: "للشروط",
+                important: true,
+                details: {
+                    description: "خاصية text من كائن message تحتوي على النص الذي أرسله المستخدم. تُستخدم للتعامل مع الرسائل النصية.",
+                    usage: "يُستخدم للتحقق من محتوى الرسالة النصية وتنفيذ إجراءات بناءً على ذلك.",
+                    exampleCode: `@bot.message_handler(func=lambda message: True)\ndef echo_all(message):\n    if message.text == 'مرحبا':\n        bot.reply_to(message, 'مرحبا بك!')\n    elif message.text == 'كيف الحال؟':\n        bot.reply_to(message, 'بخير الحمدلله!')`,
+                    result: "عند إرسال 'مرحبا' سيرد البوت: 'مرحبا بك!' وعند إرسال 'كيف الحال؟' سيرد: 'بخير الحمدلله!'",
+                    parameters: [
+                        { name: "message", description: "كائن الرسالة المستلمة من المستخدم" }
+                    ]
+                }
+            },
+            {
+                id: 3,
+                command: "bot.send_message()",
+                description: "إرسال رسالة نصية إلى المستخدم",
+                example: "bot.send_message(chat_id, 'أهلاً')",
+                notes: "الأكثر استخداماً",
+                important: true,
+                details: {
+                    description: "الدالة الأساسية لإرسال رسائل نصية إلى المستخدمين. يمكن استخدامها للرد على الرسائل أو إرسال إشعارات.",
+                    usage: "يُستخدم لإرسال أي رسالة نصية إلى مستخدم أو مجموعة. يمكن تضمين تنسيق HTML أو Markdown في النص.",
+                    exampleCode: `# إرسال رسالة عادية\nbot.send_message(message.chat.id, 'مرحبا بك في البوت!')\n\n# إرسال رسالة بتنسيق HTML\nbot.send_message(message.chat.id, '<b>نص عريض</b> و <i>مائل</i>', parse_mode='HTML')`,
+                    result: "سيظهر للطرف الآخر رسالة نصية تحتوي على النص المطلوب، مع إمكانية تنسيق النص إذا تم استخدام HTML أو Markdown.",
+                    parameters: [
+                        { name: "chat_id", description: "معرف المحادثة (يمكن الحصول عليه من message.chat.id)" },
+                        { name: "text", description: "النص المراد إرساله" },
+                        { name: "parse_mode", description: "نمط تنسيق النص (HTML أو Markdown)" }
+                    ]
+                }
+            },
+            {
+                id: 4,
+                command: "message.chat.id",
+                description: "الحصول على معرف المحادثة الحالية",
+                example: "chat_id = message.chat.id",
+                notes: "ضروري بكل أمر",
+                important: true,
+                details: {
+                    description: "خاصية id من كائن chat تحتوي على المعرف الفريد للمحادثة. يُستخدم لتحديد مكان إرسال الرد.",
+                    usage: "يُستخدم في جميع دوال الإرسال لتحديد المستلم الصحيح للرسالة.",
+                    exampleCode: `@bot.message_handler(commands=['id'])\ndef send_chat_id(message):\n    chat_id = message.chat.id\n    bot.reply_to(message, f'معرف محادثتك هو: {chat_id}')`,
+                    result: "عند إرسال /id سيرد البوت برسالة تحتوي على معرف المحادثة الخاص بالمستخدم.",
+                    parameters: [
+                        { name: "message", description: "كائن الرسالة المستلمة من المستخدم" }
+                    ]
+                }
+            },
+            {
+                id: 5,
+                command: "@bot.message_handler(func=lambda m: True)",
+                description: "التقاط كل الرسائل الواردة",
+                example: "@bot.message_handler(func=lambda m: True)",
+                notes: "يستخدم كفلتر عام",
+                important: false,
+                details: {
+                    description: "معالج رسائل عام يستقبل كل الرسائل الواردة. يُستخدم لإنشاء بوتات تتفاعل مع كل الرسائل.",
+                    usage: "يُستخدم لمعالجة جميع أنواع الرسائل أو لإنشاء بوتات الرد التلقائي على جميع الرسائل.",
+                    exampleCode: `@bot.message_handler(func=lambda message: True)\ndef handle_all_messages(message):\n    # تسجيل كل الرسائل\n    print(f"مستخدم {message.from_user.first_name} أرسل: {message.text}")\n    \n    # الرد على بعض الكلمات المفتاحية\n    if 'شكرا' in message.text:\n        bot.reply_to(message, 'العفو! 😊')`,
+                    result: "سيتم تسجيل جميع الرسائل الواردة وسيتم الرد بكلمة 'العفو! 😊' عند وجود كلمة 'شكرا' في الرسالة.",
+                    parameters: [
+                        { name: "func", description: "دالة تقرر أي الرسائل يتم معالجتها (تعيد True لجميع الرسائل)" }
+                    ]
+                }
+            },
+            {
+                id: 6,
+                command: "bot.reply_to()",
+                description: "الرد على رسالة محددة من المستخدم",
+                example: "bot.reply_to(message, 'تم')",
+                notes: "يظهر الرد كمحادثة",
+                important: false,
+                details: {
+                    description: "دالة للرد على رسالة محددة من المستخدم. يظهر الرد مرتبطاً بالرسالة الأصلية في واجهة المستخدم.",
+                    usage: "يُستخدم للرد المباشر على رسالة المستخدم، مما يجعل المحادثة أكثر تنظيماً وسهولة في المتابعة.",
+                    exampleCode: `@bot.message_handler(commands=['time'])\ndef send_time(message):\n    from datetime import datetime\n    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")\n    bot.reply_to(message, f'الوقت الحالي هو: {now}')`,
+                    result: "عند إرسال /time سيرد البوت برسالة مرتبطة بالرسالة الأصلية تحتوي على الوقت الحالي.",
+                    parameters: [
+                        { name: "message", description: "الرسالة الأصلية التي نريد الرد عليها" },
+                        { name: "text", description: "نص الرد" }
+                    ]
+                }
+            },
+            {
+                id: 7,
+                command: "bot.send_photo()",
+                description: "إرسال صورة إلى المستخدم",
+                example: "bot.send_photo(chat_id, open('1.jpg','rb'))",
+                notes: "يدعم روابط",
+                important: false,
+                details: {
+                    description: "دالة لإرسال الصور إلى المستخدمين. تدعم إرسال الصور من الملف المحلي أو من خلال رابط URL.",
+                    usage: "يُستخدم في البوتات التي تقدم محتوى بصري، مثل بوتات الأخبار، بوتات المعارض الفنية، أو بوتات التعليم.",
+                    exampleCode: `# إرسال صورة من ملف محلي\nbot.send_photo(message.chat.id, open('image.jpg', 'rb'))\n\n# إرسال صورة من رابط\nbot.send_photo(message.chat.id, 'https://example.com/image.jpg')\n\n# إرسال صورة مع تسمية توضيحية\nbot.send_photo(message.chat.id, open('image.jpg', 'rb'), caption='هذه صورة رائعة!')`,
+                    result: "سيتم إرسال الصورة إلى المستخدم مع إمكانية إضافة نص توضيحي أسفل الصورة.",
+                    parameters: [
+                        { name: "chat_id", description: "معرف المحادثة" },
+                        { name: "photo", description: "الصورة (ملف أو رابط)" },
+                        { name: "caption", description: "النص التوضيحي أسفل الصورة" }
+                    ]
+                }
+            },
+            {
+                id: 8,
+                command: "bot.send_document()",
+                description: "إرسال ملف إلى المستخدم",
+                example: "bot.send_document(chat_id, open('file.pdf','rb'))",
+                notes: "لإرسال ملفات",
+                important: false,
+                details: {
+                    description: "دالة لإرسال الملفات إلى المستخدمين. تدعم إرسال أي نوع من الملفات مثل PDF، Word، Excel، وغيرها.",
+                    usage: "يُستخدم في البوتات التي تقدم محتوى قابلاً للتحميل، مثل بوتات الكتب، بوتات البرامج، أو بوتات المستندات.",
+                    exampleCode: `# إرسال ملف محلي\nbot.send_document(message.chat.id, open('document.pdf', 'rb'))\n\n# إرسال ملف من رابط\nbot.send_document(message.chat.id, 'https://example.com/file.zip')\n\n# إرسال ملف مع تسمية توضيحية\nbot.send_document(message.chat.id, open('file.pdf', 'rb'), caption='هذا هو الملف المطلوب')`,
+                    result: "سيتم إرسال الملف إلى المستخدم مع إمكانية إضافة نص توضيحي.",
+                    parameters: [
+                        { name: "chat_id", description: "معرف المحادثة" },
+                        { name: "document", description: "الملف (ملف أو رابط)" },
+                        { name: "caption", description: "النص التوضيحي" }
+                    ]
+                }
+            },
+            {
+                id: 9,
+                command: "bot.send_video()",
+                description: "إرسال فيديو إلى المستخدم",
+                example: "bot.send_video(chat_id, open('vid.mp4','rb'))",
+                notes: "MP4 فقط",
+                important: false,
+                details: {
+                    description: "دالة لإرسال مقاطع الفيديو إلى المستخدمين. تدعم تنسيق MP4 بشكل أساسي.",
+                    usage: "يُستخدم في البوتات التي تقدم محتوى فيديو، مثل بوتات التعليم، بوتات الترفيه، أو بوتات الأخبار.",
+                    exampleCode: `# إرسال فيديو محلي\nbot.send_video(message.chat.id, open('video.mp4', 'rb'))\n\n# إرسال فيديو من رابط\nbot.send_video(message.chat.id, 'https://example.com/video.mp4')\n\n# إرسال فيديو مع تسمية توضيحية\nbot.send_video(message.chat.id, open('video.mp4', 'rb'), caption='فيديو توضيحي')`,
+                    result: "سيتم إرسال الفيديو إلى المستخدم مع إمكانية إضافة نص توضيحي.",
+                    parameters: [
+                        { name: "chat_id", description: "معرف المحادثة" },
+                        { name: "video", description: "الفيديو (ملف أو رابط)" },
+                        { name: "caption", description: "النص التوضيحي" }
+                    ]
+                }
+            },
+            {
+                id: 10,
+                command: "bot.send_audio()",
+                description: "إرسال ملف صوتي إلى المستخدم",
+                example: "bot.send_audio(chat_id, open('song.mp3','rb'))",
+                notes: "للبوتات الموسيقية",
+                important: false,
+                details: {
+                    description: "دالة لإرسال الملفات الصوتية إلى المستخدمين. تدعم تنسيقات مثل MP3، M4A، وغيرها.",
+                    usage: "يُستخدم في البوتات الموسيقية، بوتات البودكاست، أو أي بوت يقدم محتوى صوتي.",
+                    exampleCode: `# إرسال ملف صوتي محلي\nbot.send_audio(message.chat.id, open('audio.mp3', 'rb'))\n\n# إرسال ملف صوتي من رابط\nbot.send_audio(message.chat.id, 'https://example.com/song.mp3')\n\n# إرسال ملف صوتي مع تسمية توضيحية\nbot.send_audio(message.chat.id, open('song.mp3', 'rb'), caption='أغنية رائعة')`,
+                    result: "سيتم إرسال الملف الصوتي إلى المستخدم مع إمكانية إضافة نص توضيحي.",
+                    parameters: [
+                        { name: "chat_id", description: "معرف المحادثة" },
+                        { name: "audio", description: "الملف الصوتي (ملف أو رابط)" },
+                        { name: "caption", description: "النص التوضيحي" }
+                    ]
+                }
+            },
+            {
+                id: 11,
+                command: "bot.send_sticker()",
+                description: "إرسال ملصق إلى المستخدم",
+                example: "bot.send_sticker(chat_id, open('sticker.webp','rb'))",
+                notes: "تفاعل لطيف",
+                important: false,
+                details: {
+                    description: "دالة لإرسال الملصقات إلى المستخدمين. تدعم تنسيق WEBP للملصقات.",
+                    usage: "يُستخدم لإضافة تفاعل ممتع مع المستخدمين، أو للرد على رسائل معينة بملصقات.",
+                    exampleCode: `# إرسال ملصق من ملف محلي\nbot.send_sticker(message.chat.id, open('sticker.webp', 'rb'))\n\n# إرسال ملصق من معرف الملصق\nbot.send_sticker(message.chat.id, 'CAACAgIAAxkBAAIB')`,
+                    result: "سيتم إرسال الملصق إلى المستخدم.",
+                    parameters: [
+                        { name: "chat_id", description: "معرف المحادثة" },
+                        { name: "sticker", description: "الملصق (ملف أو معرف)" }
+                    ]
+                }
+            },
+            {
+                id: 12,
+                command: "bot.send_chat_action()",
+                description: "إظهار أن البوت يكتب",
+                example: "bot.send_chat_action(chat_id, 'typing')",
+                notes: "احترافي",
+                important: false,
+                details: {
+                    description: "دالة لإظهار حالة البوت للمستخدم، مثل 'يكتب'، 'يرسل صورة'، إلخ.",
+                    usage: "يُستخدم لإعلام المستخدم أن البوت يقوم بعملية معينة، مما يحسن تجربة المستخدم.",
+                    exampleCode: `@bot.message_handler(commands=['search'])\ndef search_command(message):\n    bot.send_chat_action(message.chat.id, 'typing')\n    # محاكاة عملية بحث تستغرق وقت\n    import time\n    time.sleep(2)\n    bot.reply_to(message, 'هذه نتيجة البحث...')`,
+                    result: "سيظهر للمستخدم أن البوت يكتب أثناء تنفيذ العملية.",
+                    parameters: [
+                        { name: "chat_id", description: "معرف المحادثة" },
+                        { name: "action", description: "نوع الإجراء (typing, upload_photo, record_video, etc.)" }
+                    ]
+                }
+            },
+            {
+                id: 13,
+                command: "@bot.callback_query_handler()",
+                description: "معالجة ضغط الأزرار",
+                example: "@bot.callback_query_handler(func=lambda call: True)",
+                notes: "للأزرار الشفافة",
+                important: false,
+                details: {
+                    description: "معالج لاستقبال الضغطات على الأزرار الشفافة (Inline Keyboard).",
+                    usage: "يُستخدم للتعامل مع تفاعلات المستخدم مع الأزرار في الرسائل.",
+                    exampleCode: `@bot.callback_query_handler(func=lambda call: True)\ndef callback_query(call):\n    if call.data == 'button1':\n        bot.answer_callback_query(call.id, 'تم الضغط على الزر الأول')\n    elif call.data == 'button2':\n        bot.answer_callback_query(call.id, 'تم الضغط على الزر الثاني')`,
+                    result: "عند الضغط على الأزرار، سيظهر إشعار للمستخدم بالرسالة المحددة.",
+                    parameters: [
+                        { name: "func", description: "دالة تقرر أي ضغطات أزرار يتم معالجتها" }
+                    ]
+                }
+            },
+            {
+                id: 14,
+                command: "types.InlineKeyboardMarkup()",
+                description: "إنشاء لوحة أزرار",
+                example: "markup = types.InlineKeyboardMarkup()",
+                notes: "مع InlineKeyboardButton",
+                important: false,
+                details: {
+                    description: "دالة لإنشاء لوحة أزرار شفافة تظهر أسفل الرسالة.",
+                    usage: "يُستخدم لإضافة أزرار تفاعلية إلى الرسائل.",
+                    exampleCode: `from telebot import types\n\nmarkup = types.InlineKeyboardMarkup()\nbtn1 = types.InlineKeyboardButton('زر 1', callback_data='btn1')\nbtn2 = types.InlineKeyboardButton('زر 2', callback_data='btn2')\nmarkup.add(btn1, btn2)\n\nbot.send_message(message.chat.id, 'اختر خياراً:', reply_markup=markup)`,
+                    result: "سيظهر للمستخدم رسالة مع زرين تفاعليين أسفلها.",
+                    parameters: [
+                        { name: "row_width", description: "عدد الأزرار في كل صف (اختياري)" }
+                    ]
+                }
+            },
+            {
+                id: 15,
+                command: "types.InlineKeyboardButton()",
+                description: "زر شفاف",
+                example: "btn = types.InlineKeyboardButton('زر', callback_data='test')",
+                notes: "مرتبط بالـ callback",
+                important: false,
+                details: {
+                    description: "دالة لإنشاء زر شفاف يضاف إلى لوحة الأزرار.",
+                    usage: "يُستخدم لإنشاء أزرار تفاعلية في الرسائل.",
+                    exampleCode: `from telebot import types\n\n# زر مع نص وبيانات رد\nbutton = types.InlineKeyboardButton('اضغط هنا', callback_data='pressed')\n\n# زر مع رابط\nbutton_url = types.InlineKeyboardButton('فتح الموقع', url='https://example.com')\n\nmarkup = types.InlineKeyboardMarkup()\nmarkup.add(button, button_url)`,
+                    result: "سيتم إنشاء زر يمكن للمستخدم التفاعل معه.",
+                    parameters: [
+                        { name: "text", description: "النص الظاهر على الزر" },
+                        { name: "callback_data", description: "البيانات المرسلة عند الضغط" },
+                        { name: "url", description: "رابط يفتح عند الضغط (بدلاً من callback_data)" }
+                    ]
+                }
+            },
+            {
+                id: 16,
+                command: "bot.delete_message()",
+                description: "حذف رسالة",
+                example: "bot.delete_message(chat_id, message.message_id)",
+                notes: "يتطلب صلاحية",
+                important: false,
+                details: {
+                    description: "دالة لحذف رسالة محددة من المحادثة.",
+                    usage: "يُستخدم لإدارة المحادثات وحذف الرسائل غير المرغوب فيها.",
+                    exampleCode: `@bot.message_handler(commands=['delete'])\ndef delete_last_message(message):\n    try:\n        bot.delete_message(message.chat.id, message.message_id - 1)\n        bot.reply_to(message, 'تم حذف الرسالة السابقة')\n    except Exception as e:\n        bot.reply_to(message, 'لم أستطع حذف الرسالة')`,
+                    result: "سيتم حذف الرسالة المحددة من المحادثة.",
+                    parameters: [
+                        { name: "chat_id", description: "معرف المحادثة" },
+                        { name: "message_id", description: "معرف الرسالة المراد حذفها" }
+                    ]
+                }
+            },
+            {
+                id: 17,
+                command: "bot.edit_message_text()",
+                description: "تعديل رسالة",
+                example: "bot.edit_message_text('جديد', chat_id, message_id)",
+                notes: "لتحديث النص",
+                important: false,
+                details: {
+                    description: "دالة لتعديل نص رسالة موجودة.",
+                    usage: "يُستخدم لتحديث محتوى الرسائل الديناميكية مثل العدادات التنازلية أو تحديث المعلومات.",
+                    exampleCode: `@bot.message_handler(commands=['count'])\ndef start_count(message):\n    msg = bot.send_message(message.chat.id, 'العد التنازلي: 10')\n    \n    for i in range(9, 0, -1):\n        import time\n        time.sleep(1)\n        bot.edit_message_text(f'العد التنازلي: {i}', message.chat.id, msg.message_id)`,
+                    result: "سيتم تحديث نص الرسالة كل ثانية مع تناقص العداد.",
+                    parameters: [
+                        { name: "new_text", description: "النص الجديد" },
+                        { name: "chat_id", description: "معرف المحادثة" },
+                        { name: "message_id", description: "معرف الرسالة المراد تعديلها" }
+                    ]
+                }
+            },
+            {
+                id: 18,
+                command: "bot.forward_message()",
+                description: "إعادة توجيه رسالة",
+                example: "bot.forward_message(admin, chat_id, msg_id)",
+                notes: "لإرسال للإدمن",
+                important: false,
+                details: {
+                    description: "دالة لإعادة توجيه رسالة من محادثة إلى أخرى.",
+                    usage: "يُستخدم لإرسال رسائل المستخدمين إلى المشرفين أو حفظ نسخ من المحادثات.",
+                    exampleCode: `# إعادة توجيه رسالة إلى مشرف\nADMIN_ID = 123456789\n\n@bot.message_handler(func=lambda m: True)\ndef forward_to_admin(message):\n    if 'مهم' in message.text:\n        bot.forward_message(ADMIN_ID, message.chat.id, message.message_id)`,
+                    result: "سيتم إعادة توجيه الرسالة إلى المحادثة المحددة.",
+                    parameters: [
+                        { name: "to_chat_id", description: "معرف المحادثة الهدف" },
+                        { name: "from_chat_id", description: "معرف المحادثة المصدر" },
+                        { name: "message_id", description: "معرف الرسالة" }
+                    ]
+                }
+            },
+            {
+                id: 19,
+                command: "bot.send_location()",
+                description: "إرسال موقع",
+                example: "bot.send_location(chat_id, 33.3, 44.4)",
+                notes: "لبوتات المواقع",
+                important: false,
+                details: {
+                    description: "دالة لإرسال موقع جغرافي على الخريطة.",
+                    usage: "يُستخدم في البوتات التي تتعامل مع المواقع الجغرافية، مثل بوتات المطاعم، الفنادق، أو خدمات التوصيل.",
+                    exampleCode: `@bot.message_handler(commands=['location'])\ndef send_my_location(message):\n    # إحداثيات مدينة الرياض\n    lat = 24.7136\n    lon = 46.6753\n    bot.send_location(message.chat.id, lat, lon)`,
+                    result: "سيتم إرسال موقع على الخريطة إلى المستخدم.",
+                    parameters: [
+                        { name: "chat_id", description: "معرف المحادثة" },
+                        { name: "latitude", description: "خط العرض" },
+                        { name: "longitude", description: "خط الطول" }
+                    ]
+                }
+            },
+            {
+                id: 20,
+                command: "bot.polling()",
+                description: "تشغيل البوت",
+                example: "bot.polling()",
+                notes: "بدونها ما يشتغل البوت",
+                important: true,
+                details: {
+                    description: "دالة لبدء استقبال التحديثات من سيرفر تيليجرام. يجب استدعاؤها في نهاية الكود.",
+                    usage: "يُستخدم لبدء تشغيل البوت وجعله يبدأ في استقبال الرسائل والأوامر.",
+                    exampleCode: `# تعريف جميع المعالجات هنا\n\n@bot.message_handler(commands=['start'])\ndef start(message):\n    bot.reply_to(message, 'مرحباً!')\n\n# بدء تشغيل البوت\nbot.polling()`,
+                    result: "سيبدأ البوت في العمل والاستجابة للرسائل والأوامر.",
+                    parameters: [
+                        { name: "none_stop", description: "إذا كان True، سيستمر البوت في العمل حتى لو حدث خطأ" },
+                        { name: "interval", description: "وقت الانتظار بين طلبات التحديث (بالثواني)" }
+                    ]
+                }
+            },
+            {
+                id: 21,
+                command: "bot.get_chat_member()",
+                description: "جلب معلومات مستخدم",
+                example: "bot.get_chat_member(chat_id, user_id)",
+                notes: "تعرف إذا إدمن",
+                important: false,
+                details: {
+                    description: "دالة للحصول على معلومات عن عضو في مجموعة أو قناة.",
+                    usage: "يُستخدم للتحقق من صلاحيات المستخدم أو الحصول على معلومات عنه.",
+                    exampleCode: `@bot.message_handler(commands=['info'])\ndef get_user_info(message):\n    user_info = bot.get_chat_member(message.chat.id, message.from_user.id)\n    status = user_info.status\n    bot.reply_to(message, f'صلاحيتك في هذه المجموعة: {status}')`,
+                    result: "سيتم إظهار صلاحية المستخدم في المجموعة (عضو، مشرف، مالك، إلخ).",
+                    parameters: [
+                        { name: "chat_id", description: "معرف المحادثة" },
+                        { name: "user_id", description: "معرف المستخدم" }
+                    ]
+                }
+            },
+            {
+                id: 22,
+                command: "bot.kick_chat_member()",
+                description: "طرد مستخدم",
+                example: "bot.kick_chat_member(chat_id, user_id)",
+                notes: "للقروبات فقط",
+                important: false,
+                details: {
+                    description: "دالة لطرد مستخدم من مجموعة. يتطلب أن يكون البوت مشرفاً.",
+                    usage: "يُستخدم لإدارة المجموعات وطرد الأعضاء المخالفين.",
+                    exampleCode: `@bot.message_handler(commands=['ban'])\ndef ban_user(message):\n    if message.reply_to_message:\n        user_id = message.reply_to_message.from_user.id\n        try:\n            bot.kick_chat_member(message.chat.id, user_id)\n            bot.reply_to(message, 'تم طرد المستخدم')\n        except:\n            bot.reply_to(message, 'لا أملك صلاحية الطرد')`,
+                    result: "سيتم طرد المستخدم من المجموعة.",
+                    parameters: [
+                        { name: "chat_id", description: "معرف المجموعة" },
+                        { name: "user_id", description: "معرف المستخدم المراد طرده" }
+                    ]
+                }
+            },
+            {
+                id: 23,
+                command: "bot.unban_chat_member()",
+                description: "رفع الحظر",
+                example: "bot.unban_chat_member(chat_id, user_id)",
+                notes: "ترجع المستخدم",
+                important: false,
+                details: {
+                    description: "دالة لرفع الحظر عن مستخدم محظور من مجموعة.",
+                    usage: "يُستخدم للسماح لمستخدم محظور بالانضمام مرة أخرى للمجموعة.",
+                    exampleCode: `@bot.message_handler(commands=['unban'])\ndef unban_user(message):\n    if message.reply_to_message:\n        user_id = message.reply_to_message.from_user.id\n        try:\n            bot.unban_chat_member(message.chat.id, user_id)\n            bot.reply_to(message, 'تم رفع الحظر عن المستخدم')\n        except:\n            bot.reply_to(message, 'لا أملك صلاحية رفع الحظر')`,
+                    result: "سيتم رفع الحظر عن المستخدم ويمكنه الانضمام للمجموعة مرة أخرى.",
+                    parameters: [
+                        { name: "chat_id", description: "معرف المجموعة" },
+                        { name: "user_id", description: "معرف المستخدم المراد رفع الحظر عنه" }
+                    ]
+                }
+            },
+            {
+                id: 24,
+                command: "bot.pin_chat_message()",
+                description: "تثبيت رسالة",
+                example: "bot.pin_chat_message(chat_id, msg_id)",
+                notes: "إدمن فقط",
+                important: false,
+                details: {
+                    description: "دالة لتثبيت رسالة في مجموعة أو قناة.",
+                    usage: "يُستخدم لتثبيت الرسائل المهمة في المجموعات والقنوات.",
+                    exampleCode: `@bot.message_handler(commands=['pin'])\ndef pin_message(message):\n    if message.reply_to_message:\n        try:\n            bot.pin_chat_message(message.chat.id, message.reply_to_message.message_id)\n            bot.reply_to(message, 'تم تثبيت الرسالة')\n        except:\n            bot.reply_to(message, 'لا أملك صلاحية التثبيت')`,
+                    result: "سيتم تثبيت الرسالة في المحادثة.",
+                    parameters: [
+                        { name: "chat_id", description: "معرف المحادثة" },
+                        { name: "message_id", description: "معرف الرسالة المراد تثبيتها" }
+                    ]
+                }
+            },
+            {
+                id: 25,
+                command: "bot.get_me()",
+                description: "معلومات البوت",
+                example: "bot.get_me()",
+                notes: "للتحقق من التوكن",
+                important: false,
+                details: {
+                    description: "دالة للحصول على معلومات عن البوت نفسه.",
+                    usage: "يُستخدم للتحقق من أن البوت يعمل بشكل صحيح أو للحصول على معلومات مثل اسم البوت.",
+                    exampleCode: `@bot.message_handler(commands=['botinfo'])\ndef bot_info(message):\n    bot_user = bot.get_me()\n    info = f"اسم البوت: {bot_user.first_name}\\nمعرف البوت: @{bot_user.username}"\n    bot.reply_to(message, info)`,
+                    result: "سيتم إظهار معلومات البوت مثل الاسم والمعرف.",
+                    parameters: []
+                }
+            },
+            {
+                id: 26,
+                command: "bot.get_updates()",
+                description: "جلب التحديثات",
+                example: "bot.get_updates()",
+                notes: "يستخدم نادراً",
+                important: false,
+                details: {
+                    description: "دالة لجلب التحديثات من سيرفر تيليجرام يدوياً.",
+                    usage: "يُستخدم نادراً في الحالات الخاصة التي تتطلب التحكم اليدوي في التحديثات.",
+                    exampleCode: `# طريقة يدوية لجلب التحديثات\nupdates = bot.get_updates(offset=100, limit=10)\nfor update in updates:\n    print(update.message.text)`,
+                    result: "سيتم جلب قائمة بالتحديثات من سيرفر تيليجرام.",
+                    parameters: [
+                        { name: "offset", description: "معرف آخر تحديث تم استلامه" },
+                        { name: "limit", description: "الحد الأقصى لعدد التحديثات" }
+                    ]
+                }
+            },
+            {
+                id: 27,
+                command: "bot.answer_callback_query()",
+                description: "رد على ضغط زر",
+                example: "bot.answer_callback_query(call.id, 'تم ✅')",
+                notes: "إشعار مؤقت",
+                important: false,
+                details: {
+                    description: "دالة للرد على ضغط زر شفاف بإشعار مؤقت للمستخدم.",
+                    usage: "يُستخدم لتأكيد تفاعل المستخدم مع الأزرار الشفافة.",
+                    exampleCode: `@bot.callback_query_handler(func=lambda call: True)\ndef callback_handler(call):\n    if call.data == 'confirm':\n        bot.answer_callback_query(call.id, 'تم التأكيد بنجاح!', show_alert=True)\n    else:\n        bot.answer_callback_query(call.id, 'تم الإلغاء')`,
+                    result: "سيظهر إشعار مؤقت للمستخدم يؤكد تفاعله مع الزر.",
+                    parameters: [
+                        { name: "callback_query_id", description: "معرف استعلام الزر" },
+                        { name: "text", description: "نص الإشعار" },
+                        { name: "show_alert", description: "إذا كان True، يظهر كنافذة منبثقة" }
+                    ]
+                }
+            },
+            {
+                id: 28,
+                command: "bot.send_poll()",
+                description: "إرسال تصويت",
+                example: "bot.send_poll(chat_id, 'سؤال', ['نعم','لا'])",
+                notes: "تفاعل جميل",
+                important: false,
+                details: {
+                    description: "دالة لإرسال استطلاع أو تصويت إلى المحادثة.",
+                    usage: "يُستخدم لإنشاء استطلاعات الرأي والتصويتات التفاعلية.",
+                    exampleCode: `@bot.message_handler(commands=['poll'])\ndef create_poll(message):\n    question = 'ما هو لونك المفضل؟'\n    options = ['أحمر', 'أزرق', 'أخضر', 'أصفر']\n    bot.send_poll(message.chat.id, question, options)`,
+                    result: "سيتم إرسال استطلاع يمكن للمستخدمين التصويت فيه.",
+                    parameters: [
+                        { name: "chat_id", description: "معرف المحادثة" },
+                        { name: "question", description: "سؤال الاستطلاع" },
+                        { name: "options", description: "قائمة الخيارات" }
+                    ]
+                }
+            },
+            {
+                id: 29,
+                command: "bot.send_voice()",
+                description: "إرسال صوت قصير",
+                example: "bot.send_voice(chat_id, open('v.ogg','rb'))",
+                notes: "مثل فوكال تليجرام",
+                important: false,
+                details: {
+                    description: "دالة لإرسال رسائل صوتية (مثل ميزة Voice Messages في تيليجرام).",
+                    usage: "يُستخدم لإرسال رسائل صوتية مسجلة مسبقاً.",
+                    exampleCode: `@bot.message_handler(commands=['voice'])\ndef send_voice_message(message):\n    # إرسال رسالة صوتية من ملف\n    bot.send_voice(message.chat.id, open('voice_message.ogg', 'rb'), caption='رسالة صوتية')`,
+                    result: "سيتم إرسال رسالة صوتية يمكن للمستخدم الاستماع إليها.",
+                    parameters: [
+                        { name: "chat_id", description: "معرف المحادثة" },
+                        { name: "voice", description: "الملف الصوتي (يفضل تنسيق OGG)" },
+                        { name: "caption", description: "النص التوضيحي" }
+                    ]
+                }
+            },
+            {
+                id: 30,
+                command: "bot.send_media_group()",
+                description: "إرسال مجموعة صور",
+                example: "bot.send_media_group(chat_id, media)",
+                notes: "ألبوم وسائط",
+                important: false,
+                details: {
+                    description: "دالة لإرسال مجموعة من الوسائط (صور، فيديوهات) كألبوم.",
+                    usage: "يُستخدم لإرسال عدة صور أو فيديوهات معاً في شكل ألبوم.",
+                    exampleCode: `from telebot import types\n\n@bot.message_handler(commands=['album'])\ndef send_album(message):\n    media = [\n        types.InputMediaPhoto(open('image1.jpg', 'rb'), caption='الصورة الأولى'),\n        types.InputMediaPhoto(open('image2.jpg', 'rb'), caption='الصورة الثانية'),\n        types.InputMediaPhoto(open('image3.jpg', 'rb'), caption='الصورة الثالثة')\n    ]\n    bot.send_media_group(message.chat.id, media)`,
+                    result: "سيتم إرسال مجموعة من الصور كألبوم وسائط.",
+                    parameters: [
+                        { name: "chat_id", description: "معرف المحادثة" },
+                        { name: "media", description: "قائمة بكائنات InputMedia" }
+                    ]
+                }
+            },
+            {
+                id: 31,
+                command: "requests.get(url)",
+                description: "إرسال طلب GET إلى واجهة API وجلب البيانات",
+                example: "r = requests.get('https://api.ipify.org?format=json')",
+                notes: "أساسي للتفاعل مع الإنترنت",
+                important: true,
+                details: {
+                    description: "يُستخدم لجلب بيانات من موقع أو خادم عبر بروتوكول HTTP.",
+                    usage: "عند الحاجة لجلب JSON أو HTML من موقع خارجي.",
+                    exampleCode: `import requests\nr = requests.get('https://api.github.com')\nprint(r.text)`,
+                    result: "نص أو بيانات JSON من الموقع المطلوب.",
+                    parameters: [
+                        { name: "url", description: "رابط API أو الموقع المطلوب" }
+                    ]
+                }
+            },
+            {
+                id: 32,
+                command: "requests.post(url, data)",
+                description: "إرسال بيانات إلى API بطريقة POST",
+                example: "r = requests.post('https://api.site.com', data={'key':'value'})",
+                notes: "مفيد عند رفع بيانات أو تسجيل دخول",
+                important: true,
+                details: {
+                    description: "يرسل بيانات إلى الخادم مثل النماذج أو المعلومات الحساسة.",
+                    usage: "استعمله عند إدخال بيانات أو كتابة في قاعدة بيانات عبر API.",
+                    exampleCode: `import requests\nrequests.post('https://api.test.com/login', data={'user':'kedo'})`,
+                    result: "يُرجع رد السيرفر JSON أو نص.",
+                    parameters: [
+                        { name: "data", description: "القيم المطلوب إرسالها" }
+                    ]
+                }
+            },
+            {
+                id: 33,
+                command: "json.loads()",
+                description: "تحويل JSON إلى dict",
+                example: "data = json.loads('{\"name\":\"KEDO\"}')",
+                notes: "لفك البيانات من API",
+                important: true,
+                details: {
+                    description: "يُستخدم لتحليل النص القادم من API وتحويله لقاموس بايثون.",
+                    usage: "بعد requests.get() عند الحاجة لاستخدام القيم داخل الرد.",
+                    exampleCode: `import json\ndata = json.loads(r.text)\nprint(data['name'])`,
+                    result: "قاموس يحتوي على مفاتيح وقيم.",
+                    parameters: [
+                        { name: "string", description: "النص بصيغة JSON" }
+                    ]
+                }
+            },
+            {
+                id: 34,
+                command: "os.system('command')",
+                description: "تنفيذ أوامر النظام من بايثون",
+                example: "os.system('cls' or 'clear')",
+                notes: "مفيد في البوتات أو الأدوات الطرفية",
+                important: true,
+                details: {
+                    description: "يشغّل أي أمر من أوامر النظام مثل حذف ملفات أو تشغيل سكربت.",
+                    usage: "استخدمه بحذر لتجنب أوامر خطيرة.",
+                    exampleCode: `import os\nos.system('ping google.com')`,
+                    result: "ينفذ الأمر في واجهة النظام.",
+                    parameters: [
+                        { name: "command", description: "الأمر المراد تنفيذه" }
+                    ]
+                }
+            },
+            {
+                id: 35,
+                command: "time.sleep(seconds)",
+                description: "إيقاف مؤقت لتنفيذ الكود",
+                example: "time.sleep(3)",
+                notes: "مفيد لتأخير الردود في البوتات",
+                important: false,
+                details: {
+                    description: "يجمد الكود لعدد ثوانٍ محددة قبل الاستمرار.",
+                    usage: "في حالات الانتظار أو محاكاة التحميل.",
+                    exampleCode: `import time\nprint('جار التحميل...')\ntime.sleep(2)\nprint('تم!')`,
+                    result: "تأخير التنفيذ حسب الوقت المحدد.",
+                    parameters: [
+                        { name: "seconds", description: "عدد الثواني للتأخير" }
+                    ]
+                }
+            },
+            {
+                id: 36,
+                command: "datetime.now()",
+                description: "جلب الوقت والتاريخ الحالي",
+                example: "from datetime import datetime\ndatetime.now()",
+                notes: "مفيد للتسجيل والوقت الزمني",
+                important: true,
+                details: {
+                    description: "يعيد تاريخ ووقت الجهاز لحظة التنفيذ.",
+                    usage: "استخدمه لتسجيل الأحداث أو طوابع زمنية.",
+                    exampleCode: `from datetime import datetime\nnow = datetime.now()\nprint(now.strftime('%Y-%m-%d %H:%M:%S'))`,
+                    result: "نص يمثل التاريخ والوقت.",
+                    parameters: []
+                }
+            },
+            {
+                id: 37,
+                command: "hashlib.md5()",
+                description: "تشفير النصوص بـ MD5",
+                example: "hashlib.md5(b'text').hexdigest()",
+                notes: "مفيد لتأمين البيانات",
+                important: true,
+                details: {
+                    description: "ينتج بصمة رقمية للنص ولا يمكن عكسها.",
+                    usage: "تستخدم في كلمات المرور أو تحقق الملفات.",
+                    exampleCode: `import hashlib\nprint(hashlib.md5(b'kedo').hexdigest())`,
+                    result: "سلسلة مشفرة فريدة.",
+                    parameters: [
+                        { name: "text", description: "النص المطلوب تشفيره" }
+                    ]
+                }
+            },
+            {
+                id: 38,
+                command: "base64.b64encode()",
+                description: "تشفير البيانات إلى Base64",
+                example: "base64.b64encode(b'test')",
+                notes: "يُستخدم لنقل البيانات الآمنة",
+                important: false,
+                details: {
+                    description: "يحوّل أي بيانات إلى ترميز آمن قابل للإرسال.",
+                    usage: "مفيد في إرسال صور أو مفاتيح عبر API.",
+                    exampleCode: `import base64\nprint(base64.b64encode(b'hello'))`,
+                    result: "نص Base64 قابل للفك.",
+                    parameters: [
+                        { name: "data", description: "البيانات الخام (bytes)" }
+                    ]
+                }
+            },
+            {
+                id: 39,
+                command: "subprocess.run()",
+                description: "تشغيل سكربتات أو أوامر خارجية",
+                example: "subprocess.run(['python', 'script.py'])",
+                notes: "بديل آمن لـ os.system",
+                important: true,
+                details: {
+                    description: "يسمح بالتحكم بالبرامج التي يتم تشغيلها من داخل بايثون.",
+                    usage: "مفيد لتشغيل ملفات أخرى أو أوامر Bash.",
+                    exampleCode: `import subprocess\nsubprocess.run(['ls', '-l'])`,
+                    result: "ينفذ الأمر ويعرض النتيجة.",
+                    parameters: []
+                }
+            },
+            {
+                id: 40,
+                command: "threading.Thread()",
+                description: "تشغيل عدة مهام في نفس الوقت",
+                example: "threading.Thread(target=my_func).start()",
+                notes: "مفيد للبوتات أو المهام المتكررة",
+                important: true,
+                details: {
+                    description: "ينفذ كود معين في خلفية البرنامج دون إيقافه.",
+                    usage: "مثالي لتشغيل أكثر من عملية معًا.",
+                    exampleCode: `import threading\ndef hello(): print('مرحباً')\nthreading.Thread(target=hello).start()`,
+                    result: "تشغيل متوازي.",
+                    parameters: [
+                        { name: "target", description: "الدالة المراد تشغيلها" }
+                    ]
+                }
+            },
+            {
+                id: 41,
+                command: "open('file.txt','w')",
+                description: "إنشاء أو تعديل ملف نصي جديد",
+                example: "open('data.txt','w').write('مرحبا')",
+                notes: "مفيد لحفظ البيانات داخل ملفات",
+                important: true,
+                details: {
+                    description: "ينشئ أو يفتح ملف نصي، ويكتب النص المحدد بداخله.",
+                    usage: "لتخزين نتائج، سجلات، أو بيانات.",
+                    exampleCode: `with open('output.txt','w') as f:\n    f.write('تم الحفظ')`,
+                    result: "يُنشئ ملف ويحفظ بداخله نص.",
+                    parameters: [
+                        { name: "filename", description: "اسم الملف المراد حفظه" }
+                    ]
+                }
+            },
+            {
+                id: 42,
+                command: "os.listdir(path)",
+                description: "جلب جميع الملفات داخل مجلد",
+                example: "os.listdir('.')",
+                notes: "مفيد لإدارة الملفات",
+                important: false,
+                details: {
+                    description: "يُرجع قائمة بجميع الملفات والمجلدات في المسار المحدد.",
+                    usage: "لاستعراض محتويات المجلد.",
+                    exampleCode: `import os\nprint(os.listdir('/'))`,
+                    result: "قائمة أسماء الملفات.",
+                    parameters: [
+                        { name: "path", description: "المسار المطلوب فحصه" }
+                    ]
+                }
+            },
+            {
+                id: 43,
+                command: "os.remove(file)",
+                description: "حذف ملف من النظام",
+                example: "os.remove('data.txt')",
+                notes: "احذر من حذف ملفات النظام",
+                important: true,
+                details: {
+                    description: "يحذف الملف المحدد بشكل دائم.",
+                    usage: "يُستخدم في تنظيف ملفات مؤقتة.",
+                    exampleCode: `import os\nif os.path.exists('temp.txt'): os.remove('temp.txt')`,
+                    result: "يحذف الملف نهائيًا.",
+                    parameters: [
+                        { name: "file", description: "اسم الملف" }
+                    ]
+                }
+            },
+            {
+                id: 44,
+                command: "os.path.exists()",
+                description: "يتحقق من وجود ملف أو مجلد",
+                example: "os.path.exists('data.txt')",
+                notes: "مفيد قبل القراءة أو الكتابة",
+                important: true,
+                details: {
+                    description: "يُعيد True أو False حسب وجود الملف.",
+                    usage: "لتفادي أخطاء الملفات المفقودة.",
+                    exampleCode: `import os\nif os.path.exists('config.json'): print('موجود!')`,
+                    result: "قيمة منطقية.",
+                    parameters: [
+                        { name: "path", description: "المسار أو الملف المطلوب" }
+                    ]
+                }
+            },
+            {
+                id: 45,
+                command: "platform.system()",
+                description: "يعرف نوع النظام (Windows, Linux...)",
+                example: "import platform\nprint(platform.system())",
+                notes: "مفيد للتعامل المختلف حسب النظام",
+                important: false,
+                details: {
+                    description: "يُرجع اسم النظام الذي يعمل عليه الكود.",
+                    usage: "لتخصيص أوامر حسب النظام.",
+                    exampleCode: `import platform\nif platform.system() == 'Windows': print('نظام ويندوز')`,
+                    result: "اسم النظام الحالي.",
+                    parameters: []
+                }
+            },
+            {
+                id: 46,
+                command: "socket.gethostbyname()",
+                description: "جلب IP لأي موقع",
+                example: "socket.gethostbyname('google.com')",
+                notes: "مفيد للشبكات وعمليات الاتصال",
+                important: true,
+                details: {
+                    description: "يُترجم اسم النطاق إلى عنوان IP.",
+                    usage: "للتحقق من اتصال DNS.",
+                    exampleCode: `import socket\nprint(socket.gethostbyname('github.com'))`,
+                    result: "عنوان IP كنص.",
+                    parameters: [
+                        { name: "domain", description: "اسم الموقع أو النطاق" }
+                    ]
+                }
+            },
+            {
+                id: 47,
+                command: "socket.create_connection()",
+                description: "إنشاء اتصال مباشر بموقع أو خادم",
+                example: "socket.create_connection(('google.com',80))",
+                notes: "أساس في البرمجة الشبكية",
+                important: true,
+                details: {
+                    description: "ينشئ قناة اتصال بين الجهاز والموقع المحدد.",
+                    usage: "لاختبار المنافذ أو إرسال بيانات.",
+                    exampleCode: `import socket\ns = socket.create_connection(('example.com',80))`,
+                    result: "اتصال Socket مفتوح.",
+                    parameters: [
+                        { name: "host, port", description: "اسم المضيف والمنفذ" }
+                    ]
+                }
+            },
+            {
+                id: 48,
+                command: "uuid.uuid4()",
+                description: "إنشاء رقم فريد عالمي (UUID)",
+                example: "import uuid\nprint(uuid.uuid4())",
+                notes: "مفيد لإنشاء معرفات فريدة",
+                important: true,
+                details: {
+                    description: "يُنشئ رمز عشوائي فريد لا يتكرر.",
+                    usage: "يُستخدم للـ IDs أو الرموز المؤقتة.",
+                    exampleCode: `import uuid\nuid = str(uuid.uuid4())`,
+                    result: "نص UUID فريد.",
+                    parameters: []
+                }
+            },
+            {
+                id: 49,
+                command: "shutil.copy(src, dst)",
+                description: "نسخ الملفات من مكان إلى آخر",
+                example: "shutil.copy('a.txt','b.txt')",
+                notes: "مفيد للنسخ الاحتياطي",
+                important: false,
+                details: {
+                    description: "ينسخ ملف من المصدر إلى الوجهة الجديدة.",
+                    usage: "للنسخ الاحتياطي أو نقل ملفات تلقائي.",
+                    exampleCode: `import shutil\nshutil.copy('data.txt','backup.txt')`,
+                    result: "يُنشئ نسخة طبق الأصل من الملف.",
+                    parameters: [
+                        { name: "src,dst", description: "المصدر والوجهة" }
+                    ]
+                }
+            },
+            {
+                id: 50,
+                command: "logging.info()",
+                description: "تسجيل الأحداث في ملف لوق",
+                example: "logging.info('تم تنفيذ المهمة')",
+                notes: "مهم جدًا في الأنظمة الكبيرة",
+                important: true,
+                details: {
+                    description: "يُستخدم لتسجيل كل العمليات أو الأخطاء.",
+                    usage: "للتوثيق أو مراقبة الأداء.",
+                    exampleCode: `import logging\nlogging.basicConfig(filename='log.txt')\nlogging.info('بدء التشغيل')`,
+                    result: "يُسجل النص في ملف.",
+                    parameters: [
+                        { name: "message", description: "النص المراد تسجيله" }
+                    ]
+                }
+            },
+            {
+                id: 51,
+                command: "requests.put()",
+                description: "تحديث بيانات عبر API",
+                example: "requests.put(url, data={'key':'new'})",
+                notes: "يُستخدم لتعديل البيانات",
+                important: true,
+                details: {
+                    description: "يرسل طلب لتحديث بيانات موجودة في الخادم.",
+                    usage: "في REST APIs لتحديث الموارد.",
+                    exampleCode: `import requests\nrequests.put('https://api.com/user/1', data={'name':'Ali'})`,
+                    result: "تأكيد من السيرفر.",
+                    parameters: []
+                }
+            },
+            {
+                id: 52,
+                command: "requests.delete()",
+                description: "حذف مورد عبر API",
+                example: "requests.delete('https://api.com/user/1')",
+                notes: "مفيد عند بناء RESTful APIs",
+                important: true,
+                details: {
+                    description: "يرسل طلب حذف بيانات من السيرفر.",
+                    usage: "لحذف سجل أو عنصر من قاعدة البيانات.",
+                    exampleCode: `import requests\nrequests.delete('https://api.com/item/5')`,
+                    result: "رد نجاح أو فشل.",
+                    parameters: []
+                }
+            },
+            {
+                id: 53,
+                command: "pathlib.Path()",
+                description: "التعامل مع المسارات الحديثة",
+                example: "from pathlib import Path\np = Path('data.txt')",
+                notes: "أحدث من os.path",
+                important: false,
+                details: {
+                    description: "يقدم أسلوب مرن للتعامل مع المسارات والملفات.",
+                    usage: "بديل حديث لوظائف os.",
+                    exampleCode: `from pathlib import Path\nprint(Path('.').absolute())`,
+                    result: "مسار كامل للملف.",
+                    parameters: []
+                }
+            },
+            {
+                id: 54,
+                command: "zipfile.ZipFile()",
+                description: "إنشاء ملفات ZIP",
+                example: "zipfile.ZipFile('archive.zip','w')",
+                notes: "لضغط الملفات",
+                important: false,
+                details: {
+                    description: "يُستخدم لضغط الملفات داخل ملف واحد.",
+                    usage: "للتخزين أو الإرسال.",
+                    exampleCode: `import zipfile\nwith zipfile.ZipFile('backup.zip','w') as z:\n    z.write('data.txt')`,
+                    result: "ملف مضغوط جاهز.",
+                    parameters: []
+                }
+            },
+            {
+                id: 55,
+                command: "asyncio.create_task()",
+                description: "تشغيل مهام غير متزامنة",
+                example: "asyncio.create_task(func())",
+                notes: "مفيد للبوتات الحديثة",
+                important: true,
+                details: {
+                    description: "ينفذ المهام بشكل متوازي دون انتظار.",
+                    usage: "في التطبيقات التي تحتاج سرعة في الأداء.",
+                    exampleCode: `import asyncio\nasync def work(): print('جاري العمل')\nasyncio.run(work())`,
+                    result: "تشغيل غير متزامن.",
+                    parameters: []
+                }
+            },
+            {
+                id: 56,
+                command: "requests.Session()",
+                description: "إنشاء جلسة اتصال ثابتة مع API",
+                example: "s = requests.Session()",
+                notes: "أسرع من استخدام get/post متكرر",
+                important: true,
+                details: {
+                    description: "يحتفظ بالكوكيز والاتصال لتقليل الزمن.",
+                    usage: "للأدوات المتصلة بشكل دائم بسيرفر.",
+                    exampleCode: `import requests\ns = requests.Session()\ns.get('https://api.com')`,
+                    result: "جلسة HTTP فعالة.",
+                    parameters: []
+                }
+            },
+            {
+                id: 57,
+                command: "dotenv.load_dotenv()",
+                description: "تحميل القيم من ملف .env",
+                example: "load_dotenv()",
+                notes: "لحماية البيانات السرّية",
+                important: true,
+                details: {
+                    description: "يسمح باستخدام متغيرات بيئة من ملف خارجي.",
+                    usage: "لتخزين التوكنات والمفاتيح بأمان.",
+                    exampleCode: `from dotenv import load_dotenv\nimport os\nload_dotenv()\nprint(os.getenv('TOKEN'))`,
+                    result: "استرجاع القيم الحساسة بأمان.",
+                    parameters: []
+                }
+            },
+            {
+                id: 58,
+                command: "csv.reader()",
+                description: "قراءة ملفات CSV",
+                example: "import csv\nreader = csv.reader(open('data.csv'))",
+                notes: "مفيد للبيانات الكبيرة",
+                important: false,
+                details: {
+                    description: "يفك ملفات CSV إلى صفوف وأعمدة.",
+                    usage: "للتعامل مع البيانات التحليلية.",
+                    exampleCode: `import csv\nreader = csv.reader(open('data.csv'))\nfor row in reader:\n    print(row)`,
+                    result: "قائمة صفوف من البيانات.",
+                    parameters: []
+                }
+            },
+            {
+                id: 59,
+                command: "re.findall()",
+                description: "استخراج نصوص معينة باستخدام regex",
+                example: "re.findall(r'\\d+', text)",
+                notes: "يُستخدم للبحث عن أرقام أو روابط",
+                important: true,
+                details: {
+                    description: "يبحث عن جميع المطابقات للنمط داخل النص.",
+                    usage: "مفيد لاستخراج روابط أو بيانات محددة.",
+                    exampleCode: `import re\nnums = re.findall(r'\\d+', 'رقم123test45')`,
+                    result: "قائمة النتائج المطابقة.",
+                    parameters: [
+                        { name: "pattern,text", description: "النمط والنص للبحث" }
+                    ]
+                }
+            },
+            {
+                id: 60,
+                command: "inspect.getsource()",
+                description: "عرض كود الدالة أو المكتبة",
+                example: "inspect.getsource(func)",
+                notes: "يُستخدم لفهم الأكواد البرمجية",
+                important: false,
+                details: {
+                    description: "يعرض الكود الكامل لدالة معينة في بايثون.",
+                    usage: "لمراجعة الأكواد أو تحليلها.",
+                    exampleCode: `import inspect\nprint(inspect.getsource(open))`,
+                    result: "النص البرمجي الكامل للدالة.",
+                    parameters: []
+                }
+            }
+        ];
+
+        // JavaScript لإدارة الكروت والمودال
+        document.addEventListener('DOMContentLoaded', function() {
+            const cardsContainer = document.getElementById('cardsContainer');
+            const searchInput = document.getElementById('searchInput');
+            const detailModal = document.getElementById('detailModal');
+            const modalClose = document.getElementById('modalClose');
+            const modalCommandTitle = document.getElementById('modalCommandTitle');
+            const modalBody = document.getElementById('modalBody');
+            
+            let animationDelay = 0;
+            
+            // عرض الكروت
+            function renderCards(commands) {
+                cardsContainer.innerHTML = '';
+                animationDelay = 0;
+                
+                commands.forEach(cmd => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.style.animationDelay = `${animationDelay}ms`;
+                    animationDelay += 50;
+                    
+                    card.innerHTML = `
+                        <div class="card-header">
+                            <div class="card-title">${cmd.command}</div>
+                            <div class="card-number">${cmd.id}</div>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-desc">${cmd.description}</p>
+                            <div class="card-code">${cmd.example}</div>
+                        </div>
+                        <div class="card-footer">
+                            <span class="card-tag ${cmd.important ? 'card-important' : ''}">${cmd.notes}</span>
+                            <span class="card-more">اضغط للتفاصيل <i class="fas fa-chevron-left"></i></span>
+                        </div>
+                    `;
+                    
+                    card.addEventListener('click', () => openDetailModal(cmd));
+                    cardsContainer.appendChild(card);
+                });
+            }
+            
+            // فتح مودال التفاصيل
+            function openDetailModal(command) {
+                modalCommandTitle.innerHTML = `<i class="fas fa-code"></i> ${command.command}`;
+                
+                modalBody.innerHTML = `
+                    <div class="detail-section">
+                        <h3><i class="fas fa-info-circle"></i> الوصف</h3>
+                        <p class="detail-desc">${command.details.description}</p>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h3><i class="fas fa-play-circle"></i> الاستخدام</h3>
+                        <p class="detail-desc">${command.details.usage}</p>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h3><i class="fas fa-code"></i> مثال تطبيقي</h3>
+                        <div class="detail-code">${command.details.exampleCode}</div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h3><i class="fas fa-eye"></i> النتيجة المتوقعة</h3>
+                        <div class="code-result">${command.details.result}</div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h3><i class="fas fa-cogs"></i> المعاملات</h3>
+                        <div class="parameters">
+                            ${command.details.parameters.map(param => `
+                                <div class="param-item">
+                                    <div class="param-name">${param.name}</div>
+                                    <div class="param-desc">${param.description}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                
+                detailModal.style.display = 'block';
+            }
+            
+            // البحث في الأوامر
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const filteredCommands = commandsData.filter(cmd => 
+                    cmd.command.toLowerCase().includes(searchTerm) ||
+                    cmd.description.toLowerCase().includes(searchTerm) ||
+                    cmd.notes.toLowerCase().includes(searchTerm)
+                );
+                renderCards(filteredCommands);
+            });
+            
+            // إغلاق المودال
+            modalClose.addEventListener('click', function() {
+                detailModal.style.display = 'none';
+            });
+            
+            // إغلاق المودال بالنقر خارج المحتوى
+            window.addEventListener('click', function(event) {
+                if (event.target === detailModal) {
+                    detailModal.style.display = 'none';
+                }
+            });
+            
+            // التهيئة الأولية
+            renderCards(commandsData);
+        });
+    </script>
+</body>
+</html>
